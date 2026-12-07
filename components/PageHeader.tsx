@@ -10,29 +10,25 @@ export default function PageHeader({ title, subtitle, trailing, showBack = true 
 
   return (
     <View style={[styles.container, isNarrow && styles.narrowContainer]}>
-      <View style={[styles.content, isNarrow && styles.narrowContent]}>
-        <View style={[styles.copy, isNarrow && styles.narrowCopy]}>
-          <View style={styles.titleRow}>
-            {showBack ? <PageBackButton /> : null}
-            <Text style={styles.title}>{title}</Text>
-          </View>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+      <View style={!isNarrow && styles.wideCopy}>
+        <View style={styles.titleRow}>
+          {showBack ? <PageBackButton /> : null}
+          <Text style={styles.title}>{title}</Text>
         </View>
-        {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
+        <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
+      {trailing ? <View style={[styles.trailing, isNarrow && styles.narrowTrailing]}>{trailing}</View> : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: "row", alignItems: "center", gap: 12 },
-  narrowContainer: { flexDirection: "column", alignItems: "stretch", gap: 14 },
+  container: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  narrowContainer: { flexDirection: "column", alignItems: "stretch", gap: 12 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  content: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  narrowContent: { flex: 0, flexDirection: "column", alignItems: "flex-start", gap: 12 },
-  copy: { flex: 1, minWidth: 0 },
-  narrowCopy: { flex: 0, width: "100%" },
+  wideCopy: { flex: 1, minWidth: 0 },
   trailing: { flexShrink: 0 },
+  narrowTrailing: { alignSelf: "flex-start", maxWidth: "100%" },
   title: { flexShrink: 1, fontFamily: typography.serif, fontSize: 30, fontWeight: "700", color: palette.text },
   subtitle: { fontSize: 14, color: palette.textMuted, marginTop: 5 },
 })

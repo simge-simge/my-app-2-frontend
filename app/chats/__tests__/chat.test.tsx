@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native"
-import { useLocalSearchParams } from "expo-router"
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native"
+import { router, useLocalSearchParams } from "expo-router"
 
 import ChatScreen from "../[conversationId]"
 import { getConversation, sendMessage, type ChatMessage, type ConversationDetail } from "@/services/messages"
@@ -30,6 +30,21 @@ function message(id: string, body: string): ChatMessage {
 beforeEach(() => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ conversationId: "conversation" })
   jest.mocked(getConversation).mockResolvedValue(detail)
+})
+
+it("shows the other reader's photo as a link to their member page", async () => {
+  const avatarUrl = "https://example.test/reader.jpg"
+  jest.mocked(getConversation).mockResolvedValueOnce({
+    ...detail,
+    conversation: { ...detail.conversation, other_user: { ...detail.conversation.other_user, avatar_url: avatarUrl } },
+  })
+  render(<ChatScreen />)
+
+  const profileLink = await screen.findByLabelText("View Reader's library")
+  expect(profileLink.props.accessibilityRole).toBe("link")
+  expect(within(profileLink).getByLabelText("Profile picture").props.source).toEqual({ uri: avatarUrl })
+  fireEvent.press(profileLink)
+  expect(router.push).toHaveBeenCalledWith({ pathname: "/members/[memberId]", params: { memberId: "other" } })
 })
 
 it("shows a message immediately and keeps the composer available while Sending\u2026", async () => {

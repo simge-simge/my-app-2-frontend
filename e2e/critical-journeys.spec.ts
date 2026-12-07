@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 
 const book = {
   id: "30000000-0000-0000-0000-000000000002",
@@ -56,6 +56,19 @@ async function login(page: Page) {
   await expect(page.getByText("Hello, Current Reader")).toBeVisible()
 }
 
+async function expectTextToFit(text: Locator, fontSize: number) {
+  await text.evaluate((element, size) => { element.style.fontSize = `${size}px` }, fontSize)
+  await expect.poll(() => text.evaluate((element) => {
+    const bounds = element.parentElement!.getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const lines = Array.from(range.getClientRects())
+    return lines.length > 0 && lines.every((line) =>
+      line.left >= bounds.left - 1 && line.right <= bounds.right + 1 && line.top >= bounds.top - 1 && line.bottom <= bounds.bottom + 1,
+    )
+  }), { message: `Fit the ${await text.innerText()} label inside its control` }).toBe(true)
+}
+
 test.beforeEach(async ({ page }) => mockBoundaries(page))
 
 test("shows the product and legal information without an account", async ({ page }) => {
@@ -108,6 +121,93 @@ test("login, search a book, and open its details", async ({ page }) => {
   await page.getByPlaceholder("Search books...").fill("Le Guin")
   await page.getByRole("button", { name: "The Left Hand of Darkness by Ursula K. Le Guin" }).click()
   await expect(page.getByText("A science-fiction classic.")).toBeVisible()
+})
+
+test("selects search filters over results and expanded options", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("commonshelf.language", "en"))
+  await login(page)
+  await page.getByRole("tab", { name: "Search" }).click()
+  await expect(page.getByRole("button", { name: "The Left Hand of Darkness by Ursula K. Le Guin" })).toBeVisible()
+
+  await page.getByRole("button", { name: "Search type: All" }).click()
+  await page.getByRole("button", { name: "Books", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Search type: Books" })).toBeVisible()
+
+  await page.getByRole("button", { name: "Options", exact: true }).click()
+  await page.getByRole("button", { name: "Search scope: All" }).click()
+  await page.getByRole("button", { name: "Community", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Search scope: Community" })).toBeVisible()
+})
+
+test("keeps long inbox copy and request actions inside their cards on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.addInitScript(() => localStorage.setItem("commonshelf.language", "en"))
+  const requester = {
+    id: book.owner_id,
+    display_name: "Alexandria".repeat(8),
+    avatar_url: null,
+    community_id: book.community_id,
+  }
+  const title = "A long notification title about a new exchange option"
+  const message = `You have a new exchange option with ${requester.display_name}. Open matches to see the details.`
+  const request = {
+    id: "borrow-pending",
+    book_id: book.id,
+    requester_id: requester.id,
+    owner_id: book.owner_id,
+    status: "pending",
+    created_at: book.created_at,
+    book: { ...book, title: "A long book title that needs several lines on a narrow screen" },
+    requester,
+  }
+
+  await page.route("**/inbox/", (route) => route.fulfill({ json: {
+    notifications: [{ id: "notification-1", type: "book_swap_match", title, message, metadata: {}, read_at: null, created_at: book.created_at }],
+    join_requests: [],
+    borrow_requests: [request, { ...request, id: "borrow-accepted", status: "accepted" }],
+    unread_count: 2,
+  } }))
+  await login(page)
+  await page.getByRole("button", { name: "Open messages" }).click()
+  await expect(page.getByText(message, { exact: true })).toBeVisible()
+
+  const markRead = page.getByRole("button", { name: "Mark all read" })
+  const subtitle = page.getByText("Community and book swap updates", { exact: true })
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 720 })
+    await expect.poll(async () => {
+      const subtitleBox = await subtitle.boundingBox()
+      const actionBox = await markRead.boundingBox()
+      return !!subtitleBox && !!actionBox && actionBox.y >= subtitleBox.y + subtitleBox.height
+    }).toBe(true)
+  }
+
+  await page.setViewportSize({ width: 320, height: 720 })
+  // Enlarge the action labels to exercise the same layout with larger text.
+  for (const label of ["Decline", "Accept", "Go to My Matches"]) {
+    await expectTextToFit(page.getByText(label, { exact: true }), 28)
+  }
+
+  const messageText = page.getByText(message, { exact: true })
+  await expectTextToFit(messageText, 24)
+  await expect.poll(() => messageText.evaluate((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const lineTops = [...new Set(Array.from(range.getClientRects(), (rect) => rect.top))]
+    return lineTops.length > 1 ? Math.min(...lineTops.slice(1).map((top, index) => top - lineTops[index])) : 0
+  })).toBeGreaterThan(20)
+})
+
+test("keeps enlarged Home and bottom tab labels within their controls", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.addInitScript(() => localStorage.setItem("commonshelf.language", "en"))
+  await login(page)
+
+  await expectTextToFit(page.getByText("Start exploring", { exact: true }), 40)
+
+  await page.getByRole("tab", { name: "Search" }).click()
+  const messages = page.getByRole("tab", { name: "Messages" })
+  await expectTextToFit(messages.getByText("Messages"), 20)
 })
 
 test("search a community member, open their library, then open a book", async ({ page }) => {

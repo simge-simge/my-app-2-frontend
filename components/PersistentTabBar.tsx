@@ -52,7 +52,7 @@ export default function PersistentTabBar({ state, descriptors, navigation }: Bot
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}
             >
               <AnimatedTabIcon focused={focused} outline={config.outline} filled={config.filled} />
-              <Text numberOfLines={1} style={[styles.label, focused && styles.activeLabel]}>{label}</Text>
+              <Text numberOfLines={2} style={[styles.label, focused && styles.activeLabel]}>{label}</Text>
             </Pressable>
           )
         })}
@@ -122,6 +122,6 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.96 }] },
   iconWrap: { width: 34, height: 29, alignItems: "center", justifyContent: "center", borderRadius: 15 },
   activeIconWrap: { backgroundColor: palette.accent },
-  label: { color: palette.textMuted, fontSize: 10, fontWeight: "700" },
+  label: { maxWidth: "100%", color: palette.textMuted, fontSize: 10, fontWeight: "700", textAlign: "center" },
   activeLabel: { color: palette.accentDark, fontWeight: "800" },
 })

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router"
 import { Ionicons } from "@expo/vector-icons"
 
 import PageBackButton from "@/components/PageBackButton"
+import UserAvatar from "@/components/UserAvatar"
 import { layout, palette, radii, typography } from "@/constants/theme"
 import { useTranslation } from "@/localization/LanguageContext"
 import { getConversation, sendMessage, type ChatMessage, type ConversationDetail } from "@/services/messages"
@@ -81,12 +82,21 @@ export default function ChatScreen() {
   if (loading) return <View style={styles.center}><ActivityIndicator size="large" color={palette.text} /></View>
   if (!detail) return <View style={styles.center}><Text style={styles.error}>{error ?? t("conversationLoadError")}</Text></View>
 
-  const name = detail.conversation.other_user.display_name || t("unknownReader")
-  const enabled = detail.current_messaging_enabled && detail.conversation.other_user.messaging_enabled
+  const otherUser = detail.conversation.other_user
+  const name = otherUser.display_name || t("unknownReader")
+  const enabled = detail.current_messaging_enabled && otherUser.messaging_enabled
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
         <PageBackButton fallback="/messages" />
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t("viewLibrary", { name })}
+          onPress={() => router.push({ pathname: "/members/[memberId]", params: { memberId: otherUser.id } })}
+          style={styles.profileLink}
+        >
+          <UserAvatar userId={otherUser.id} uri={otherUser.avatar_url} size={44} />
+        </Pressable>
         <View style={styles.headerCopy}><Text style={styles.title}>{name}</Text><Text style={styles.subtitle}>{t("matchedConversation")}</Text></View>
         <Pressable onPress={() => router.push({ pathname: "/matches/[matchId]", params: { matchId: detail.conversation.match_id } })} style={styles.matchLink}>
           <Ionicons name="heart-outline" size={20} color={palette.accentDark} />
@@ -104,7 +114,7 @@ export default function ChatScreen() {
       {error ? <Text style={styles.inlineError}>{error}</Text> : null}
       {!detail.current_messaging_enabled ? (
         <Pressable onPress={() => router.push("/settings")}><Text style={styles.disabledHint}>{t("activateMessagingHint")}</Text></Pressable>
-      ) : !detail.conversation.other_user.messaging_enabled ? <Text style={styles.disabledHint}>{t("otherUserMessagingOff")}</Text> : null}
+      ) : !otherUser.messaging_enabled ? <Text style={styles.disabledHint}>{t("otherUserMessagingOff")}</Text> : null}
       <View style={styles.composer}>
         <TextInput
           value={draft}
@@ -145,11 +155,12 @@ function MessageBubble({ message, mine, onRetry }: { message: LocalMessage; mine
 const styles = StyleSheet.create({
   screen: { flex: 1, width: "100%", maxWidth: layout.readingMax, alignSelf: "center", backgroundColor: palette.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: palette.background },
-  header: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: palette.border },
-  headerCopy: { flex: 1 },
+  header: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: palette.border },
+  profileLink: { flexShrink: 0 },
+  headerCopy: { flex: 1, minWidth: 0 },
   title: { fontFamily: typography.serif, fontSize: 20, fontWeight: "700", color: palette.text },
   subtitle: { fontSize: 12, color: palette.textMuted },
-  matchLink: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: palette.accentSoft },
+  matchLink: { width: 42, height: 42, flexShrink: 0, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: palette.accentSoft },
   messages: { flex: 1 },
   messageContent: { flexGrow: 1, justifyContent: "flex-end", padding: 16, gap: 8 },
   bubble: { maxWidth: "82%", borderRadius: radii.md, paddingHorizontal: 13, paddingVertical: 10 },
