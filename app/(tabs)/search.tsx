@@ -305,7 +305,6 @@ export default function Search() {
         <FilterDropdown
           accessibilityLabel={t("searchType")}
           icon="book-outline"
-          label={t("filterType")}
           options={searchModes}
           selected={mode}
           onSelect={setMode}
@@ -315,7 +314,6 @@ export default function Search() {
         <FilterDropdown
           accessibilityLabel={t("searchScope")}
           icon="person-outline"
-          label={t("filterScope")}
           options={searchScopes}
           selected={scope}
           onSelect={setScope}
@@ -428,6 +426,7 @@ export default function Search() {
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </>
   )
+  const searchHeaderStyle = openFilter ? styles.searchHeaderOpen : undefined
 
   return (
     <View style={styles.container}>
@@ -451,6 +450,7 @@ export default function Search() {
       {mode === "all" ? (
         <FlatList
           ListHeaderComponent={searchHeader}
+          ListHeaderComponentStyle={searchHeaderStyle}
           key={`all-results-${viewMode}`}
           data={pagedCombinedResults}
           keyExtractor={({ kind, item }) => `${kind}-${item.id}`}
@@ -506,6 +506,7 @@ export default function Search() {
       ) : mode === "books" ? (
         <FlatList
           ListHeaderComponent={searchHeader}
+          ListHeaderComponentStyle={searchHeaderStyle}
           key={`book-results-${viewMode}`}
           data={pagedBooks}
           keyExtractor={(item) => item.id}
@@ -555,6 +556,7 @@ export default function Search() {
       ) : (
         <FlatList
           ListHeaderComponent={searchHeader}
+          ListHeaderComponentStyle={searchHeaderStyle}
           key="user-results"
           data={pagedUsers}
           keyExtractor={(item) => item.id}
@@ -582,7 +584,6 @@ export default function Search() {
 function FilterDropdown<T extends string>({
   accessibilityLabel,
   icon,
-  label,
   options,
   selected,
   onSelect,
@@ -591,7 +592,6 @@ function FilterDropdown<T extends string>({
 }: {
   accessibilityLabel: string
   icon: keyof typeof Ionicons.glyphMap
-  label: string
   options: { label: string; value: T }[]
   selected: T
   onSelect: (value: T) => void
@@ -610,7 +610,6 @@ function FilterDropdown<T extends string>({
       >
         <Ionicons name={icon} size={19} color={palette.textMuted} />
         <Text numberOfLines={1} style={styles.filterButtonText}>
-          <Text style={styles.filterButtonLabel}>{label}: </Text>
           {selectedOption.label}
         </Text>
         <Ionicons name={open ? "chevron-up" : "chevron-down"} size={15} color={palette.textMuted} />
@@ -732,11 +731,11 @@ const styles = StyleSheet.create({
   optionsButtonSelected: { borderColor: palette.accentDark, backgroundColor: palette.accent },
   input: { flex: 1, paddingVertical: 12, fontSize: 16, color: palette.text },
   clearButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  searchHeaderOpen: { zIndex: 1 },
   filterRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12, zIndex: 10 },
   filterDropdown: { flex: 1, position: "relative" },
   filterDropdownOpen: { zIndex: 20 },
   filterButton: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 13, borderWidth: 1, borderColor: palette.border, borderRadius: 16, backgroundColor: palette.paper, ...shadows.soft },
-  filterButtonLabel: { color: palette.textMuted, fontWeight: "600" },
   filterButtonText: { flex: 1, minWidth: 0, color: palette.text, fontSize: 13, fontWeight: "800" },
   filterPressed: { opacity: 0.72 },
   filterMenu: { position: "absolute", top: 49, left: 0, right: 0, padding: 5, borderWidth: 1, borderColor: palette.borderStrong, borderRadius: radii.md, backgroundColor: palette.paper, ...shadows.soft },

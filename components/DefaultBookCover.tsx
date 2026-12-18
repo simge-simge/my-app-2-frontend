@@ -8,6 +8,8 @@ type Props = {
   title: string
   author?: string | null
   style?: StyleProp<ViewStyle>
+  variant?: "standard" | "explore"
+  onArtworkLoad?: () => void
 }
 
 // Work in cover coordinates, then scale the whole composition together. This
@@ -36,7 +38,7 @@ function fittedFontSize(text: string, maximum: number, height: number, maxLines:
   return 8
 }
 
-export default function DefaultBookCover({ title, author, style }: Props) {
+export default function DefaultBookCover({ title, author, style, variant = "standard", onArtworkLoad }: Props) {
   const { t } = useTranslation()
   const [size, setSize] = useState({ width: 0, height: 0 })
   const displayTitle = title.replace(/\s+/g, " ").trim()
@@ -44,6 +46,18 @@ export default function DefaultBookCover({ title, author, style }: Props) {
   const scale = Math.min(size.width / COVER_WIDTH, size.height / COVER_HEIGHT)
   const titleSize = fittedFontSize(displayTitle, 30, 150, 5)
   const authorSize = fittedFontSize(displayAuthor, 17, 48, 3)
+  const isExplore = variant === "explore"
+  const background = (
+    <Image
+      source={isExplore
+        ? require("@/assets/images/explore-book-cover.png")
+        : require("@/assets/images/default-book-cover.png")}
+      style={isExplore ? styles.frameBackground : styles.background}
+      resizeMode={isExplore ? "cover" : "stretch"}
+      accessible={false}
+      onLoad={onArtworkLoad}
+    />
+  )
 
   return (
     <View
@@ -56,12 +70,13 @@ export default function DefaultBookCover({ title, author, style }: Props) {
           ? previous : { width: layout.width, height: layout.height })
       }}
     >
-      <View pointerEvents="none" style={[styles.artwork, {
+      {isExplore ? background : null}
+      <View pointerEvents="none" style={[styles.artwork, !isExplore && styles.artworkPaper, {
         left: (size.width - COVER_WIDTH) / 2,
         top: (size.height - COVER_HEIGHT) / 2,
         transform: [{ scale }],
       }]}>
-        <Image source={require("@/assets/images/default-book-cover.png")} style={styles.background} resizeMode="stretch" accessible={false} />
+        {isExplore ? null : background}
         <View style={styles.titleArea}>
           <Text accessible={false} allowFontScaling={false} adjustsFontSizeToFit minimumFontScale={0.5} numberOfLines={5} style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.22 }]}>{displayTitle}</Text>
         </View>
@@ -76,8 +91,10 @@ export default function DefaultBookCover({ title, author, style }: Props) {
 
 const styles = StyleSheet.create({
   container: { overflow: "hidden", backgroundColor: lightPalette.surfaceMuted },
-  artwork: { position: "absolute", width: COVER_WIDTH, height: COVER_HEIGHT, overflow: "hidden", backgroundColor: lightPalette.paper },
+  artwork: { position: "absolute", width: COVER_WIDTH, height: COVER_HEIGHT, overflow: "hidden" },
+  artworkPaper: { backgroundColor: lightPalette.paper },
   background: { position: "absolute", width: COVER_WIDTH, height: COVER_HEIGHT },
+  frameBackground: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
   titleArea: { position: "absolute", top: 48, left: 32, width: TEXT_WIDTH, height: 150, justifyContent: "center" },
   title: { fontFamily: typography.serif, fontWeight: "700", textAlign: "center", color: lightPalette.ink },
   rule: { position: "absolute", top: 211, left: 104, width: 32, height: 1, backgroundColor: lightPalette.accent },

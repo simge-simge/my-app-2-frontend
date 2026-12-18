@@ -82,7 +82,7 @@ describe("explore", () => {
 
   it("prevents a second gesture while the exit animation is running", async () => {
     const start = jest.fn()
-    jest.spyOn(Animated, "parallel").mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() } as never)
+    jest.spyOn(Animated, "timing").mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() } as never)
     jest.mocked(getBookFeed).mockResolvedValue([book()])
     render(<Explore />)
     const card = await screen.findByLabelText("Swipe The Left Hand of Darkness")

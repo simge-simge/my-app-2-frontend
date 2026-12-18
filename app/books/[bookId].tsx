@@ -156,80 +156,78 @@ export default function BookDetailsScreen() {
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadBook(true)} tintColor={palette.accent} />}
     >
-      <View style={styles.bookCard}>
-        {isOwner ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("editNamedBook", { title: book.title })}
-            onPress={openEditor}
-            style={({ pressed }) => [styles.editButton, pressed && styles.editButtonPressed]}
-          >
-            <Ionicons name="create-outline" size={20} color={palette.accentDark} />
-          </Pressable>
-        ) : null}
-        <View style={styles.hero}>
-          <View style={styles.coverWrap}>
-            {book.cover_url ? (
-              <Image source={{ uri: book.cover_url }} style={styles.cover} contentFit="contain" cachePolicy="memory-disk" transition={120} />
-            ) : (
-              <DefaultBookCover title={book.title} author={book.author} style={styles.cover} />
-            )}
-            <View style={styles.pageEdge} />
-          </View>
-          <View style={styles.heroText}>
-            <Text style={styles.title}>{book.title}</Text>
-            <Text style={styles.author}>{book.author || t("unknownAuthor")}</Text>
-            <View style={[styles.statusControl, statusMenuOpen && styles.statusControlOpen]}>
-              <View style={styles.statusPill}>
-                <View style={[styles.statusDot, book.status !== "available" && styles.statusDotUnavailable]} />
-                <Text style={styles.statusText}>{bookStatusLabel(book.status)}</Text>
-              </View>
-              {isOwner ? (
-                <View style={styles.statusMenuWrap}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t("changeStatus")}
-                    accessibilityState={{ expanded: statusMenuOpen, disabled: statusSaving }}
-                    disabled={statusSaving}
-                    onPress={() => setStatusMenuOpen((open) => !open)}
-                    style={({ pressed }) => [styles.statusMenuButton, pressed && styles.statusMenuButtonPressed]}
-                  >
-                    {statusSaving ? <ActivityIndicator size="small" color={palette.textMuted} /> : null}
-                    <Text style={styles.statusMenuButtonText}>{t("changeStatus")}</Text>
-                    <Ionicons name={statusMenuOpen ? "chevron-up" : "chevron-down"} size={15} color={palette.textMuted} />
-                  </Pressable>
-                  {statusMenuOpen ? (
-                    <View style={styles.statusDropdown}>
-                      <StatusOption
-                        label={t("available")}
-                        accessibilityLabel={t("markBookAvailable")}
-                        selected={book.status === "available"}
-                        onPress={() => handleStatusChange("available")}
-                      />
-                      <StatusOption
-                        label={t("unavailable")}
-                        accessibilityLabel={t("markBookUnavailable")}
-                        selected={book.status !== "available"}
-                        onPress={() => handleStatusChange("lent")}
-                      />
-                    </View>
-                  ) : null}
-                </View>
-              ) : null}
+      {isOwner ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("editNamedBook", { title: book.title })}
+          onPress={openEditor}
+          style={({ pressed }) => [styles.editButton, pressed && styles.editButtonPressed]}
+        >
+          <Ionicons name="create-outline" size={20} color={palette.accentDark} />
+        </Pressable>
+      ) : null}
+      <View style={styles.hero}>
+        <View style={styles.coverWrap}>
+          {book.cover_url ? (
+            <Image source={{ uri: book.cover_url }} style={styles.cover} contentFit="contain" cachePolicy="memory-disk" transition={120} />
+          ) : (
+            <DefaultBookCover title={book.title} author={book.author} style={styles.cover} />
+          )}
+          <View style={styles.pageEdge} />
+        </View>
+        <View style={styles.heroText}>
+          <Text style={styles.title}>{book.title}</Text>
+          <Text style={styles.author}>{book.author || t("unknownAuthor")}</Text>
+          <View style={[styles.statusControl, statusMenuOpen && styles.statusControlOpen]}>
+            <View style={styles.statusPill}>
+              <View style={[styles.statusDot, book.status !== "available" && styles.statusDotUnavailable]} />
+              <Text style={styles.statusText}>{bookStatusLabel(book.status)}</Text>
             </View>
+            {isOwner ? (
+              <View style={styles.statusMenuWrap}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("changeStatus")}
+                  accessibilityState={{ expanded: statusMenuOpen, disabled: statusSaving }}
+                  disabled={statusSaving}
+                  onPress={() => setStatusMenuOpen((open) => !open)}
+                  style={({ pressed }) => [styles.statusMenuButton, pressed && styles.statusMenuButtonPressed]}
+                >
+                  {statusSaving ? <ActivityIndicator size="small" color={palette.textMuted} /> : null}
+                  <Text style={styles.statusMenuButtonText}>{t("changeStatus")}</Text>
+                  <Ionicons name={statusMenuOpen ? "chevron-up" : "chevron-down"} size={15} color={palette.textMuted} />
+                </Pressable>
+                {statusMenuOpen ? (
+                  <View style={styles.statusDropdown}>
+                    <StatusOption
+                      label={t("available")}
+                      accessibilityLabel={t("markBookAvailable")}
+                      selected={book.status === "available"}
+                      onPress={() => handleStatusChange("available")}
+                    />
+                    <StatusOption
+                      label={t("unavailable")}
+                      accessibilityLabel={t("markBookUnavailable")}
+                      selected={book.status !== "available"}
+                      onPress={() => handleStatusChange("lent")}
+                    />
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
           </View>
         </View>
+      </View>
 
-        <View style={styles.details}>
-          {ownerName ? <DetailRow icon="person-outline" label={t("ownerLabel")} value={ownerName} /> : null}
-          {communityName ? <DetailRow icon="location-outline" label={t("community")} value={communityName} /> : null}
-          <DetailRow label={t("author")} value={book.author || t("unknownAuthor")} />
-          <DetailRow label={t("isbn")} value={book.isbn || t("notProvided")} />
-          <DetailRow label={t("added")} value={formatDate(book.created_at, language, t("unknown"))} />
-          <View style={styles.descriptionBlock}>
-            <Text style={styles.detailLabel}>{t("description")}</Text>
-            <Text style={styles.description}>{book.description || t("noDescriptionProvided")}</Text>
-          </View>
+      <View style={styles.details}>
+        {ownerName ? <DetailRow icon="person-outline" label={t("ownerLabel")} value={ownerName} /> : null}
+        {communityName ? <DetailRow icon="location-outline" label={t("community")} value={communityName} /> : null}
+        <DetailRow label={t("author")} value={book.author || t("unknownAuthor")} />
+        <DetailRow label={t("isbn")} value={book.isbn || t("notProvided")} />
+        <DetailRow label={t("added")} value={formatDate(book.created_at, language, t("unknown"))} />
+        <View style={styles.descriptionBlock}>
+          <Text style={styles.detailLabel}>{t("description")}</Text>
+          <Text style={styles.description}>{book.description || t("noDescriptionProvided")}</Text>
         </View>
       </View>
 
@@ -292,18 +290,17 @@ function formatDate(value: string, language: "en" | "tr", fallback: string) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.background },
-  content: { width: "100%", maxWidth: layout.readingMax, alignSelf: "center", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12, gap: 12 },
+  content: { flexGrow: 1, width: "100%", maxWidth: layout.readingMax, alignSelf: "center", paddingHorizontal: 16, paddingTop: 32, paddingBottom: 28, gap: 26 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10, padding: 28, backgroundColor: palette.background },
   errorTitle: { fontFamily: typography.serif, fontSize: 22, fontWeight: "700", color: palette.text },
   errorText: { color: palette.textMuted, textAlign: "center" },
   editButton: { alignSelf: "flex-end", width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radii.round, backgroundColor: palette.accentSoft },
   editButtonPressed: { opacity: 0.7 },
-  borrowButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 15, borderRadius: radii.round, backgroundColor: palette.accent, ...shadows.soft },
+  borrowButton: { alignSelf: "center", marginTop: "auto", maxWidth: "100%", minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 16, paddingVertical: 6, borderRadius: radii.round, backgroundColor: palette.accent },
   borrowButtonDisabled: { backgroundColor: palette.textSoft },
   borrowButtonPressed: { opacity: 0.78, transform: [{ scale: 0.98 }] },
-  borrowButtonText: { color: palette.paper, fontSize: 14, fontWeight: "800" },
-  bookCard: { gap: 14, padding: 16, borderWidth: 1.5, borderColor: palette.borderStrong, borderRadius: radii.lg, backgroundColor: palette.paper, ...shadows.lifted },
-  hero: { flexDirection: "row", alignItems: "center", gap: 16, zIndex: 1 },
+  borrowButtonText: { flexShrink: 1, color: palette.paper, fontSize: 14, fontWeight: "800" },
+  hero: { flexDirection: "row", alignItems: "flex-start", gap: 16, zIndex: 1 },
   coverWrap: { width: 88, height: 128, flexShrink: 0, position: "relative" },
   cover: { width: "100%", height: "100%", borderRadius: radii.sm, backgroundColor: palette.surfaceMuted },
   pageEdge: { position: "absolute", right: -5, top: 9, bottom: 9, width: 5, borderWidth: 1, borderLeftWidth: 0, borderColor: palette.borderStrong, borderTopRightRadius: 4, borderBottomRightRadius: 4, backgroundColor: palette.yellow },

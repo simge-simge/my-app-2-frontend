@@ -174,7 +174,7 @@ export default function InboxScreen() {
       <PageHeader
         title={t("inbox")}
         subtitle={t("inboxSubtitle")}
-        trailing={hasUnread ? <Pressable onPress={handleMarkAllRead}><Text style={styles.markRead}>{t("markAllRead")}</Text></Pressable> : null}
+        trailing={hasUnread ? <Pressable accessibilityRole="button" onPress={handleMarkAllRead}><Text style={styles.markRead}>{t("markAllRead")}</Text></Pressable> : null}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -304,19 +304,19 @@ const styles = StyleSheet.create({
   iconWrap: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: palette.accentSoft },
   dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: palette.accent },
   readDot: { backgroundColor: palette.border },
-  cardBody: { flex: 1, gap: 5 },
+  cardBody: { flex: 1, minWidth: 0, gap: 5 },
   cardTitle: { color: palette.text, fontSize: 16, fontWeight: "700" },
   memberLink: { color: palette.accentDark, textDecorationLine: "underline" },
-  message: { color: palette.textMuted, fontSize: 14, lineHeight: 20 },
+  message: { color: palette.textMuted, fontSize: 14 },
   date: { color: palette.textMuted, fontSize: 12 },
-  actions: { flexDirection: "row", gap: 10, marginTop: 8 },
-  actionButton: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingVertical: 10, borderRadius: radii.md },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 8 },
+  actionButton: { flexGrow: 1, maxWidth: "100%", minHeight: 44, justifyContent: "center", paddingHorizontal: 8, paddingVertical: 10, borderRadius: radii.md },
   declineButton: { backgroundColor: palette.dangerSoft },
   approveButton: { backgroundColor: palette.success },
-  declineText: { color: palette.danger, fontWeight: "700" },
-  approveText: { color: palette.white, fontWeight: "700" },
-  matchButton: { minHeight: 44, marginTop: 8, paddingHorizontal: 14, borderRadius: radii.md, backgroundColor: palette.accent, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  matchButtonText: { color: palette.white, fontWeight: "700" },
+  declineText: { color: palette.danger, fontWeight: "700", textAlign: "center" },
+  approveText: { color: palette.white, fontWeight: "700", textAlign: "center" },
+  matchButton: { minHeight: 44, marginTop: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radii.md, backgroundColor: palette.accent, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  matchButtonText: { flexShrink: 1, minWidth: 0, color: palette.white, fontWeight: "700", textAlign: "center" },
   actionDisabled: { opacity: 0.7 },
   emptyState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 10 },
   emptyTitle: { color: palette.text, fontFamily: typography.serif, fontSize: 21, fontWeight: "700" },
